@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Anchor Clean v2 — Mussy Hooks</title>
+  <style>
+    :root {
+      --bg-deep: #0b1120;
+      --bg-panel: #131c31;
+      --bg-card: #1b2740;
+      --border: #2c3e5e;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --orange: #fb923c;
+      --orange-dark: #c2410c;
+      --emerald: #34d399;
+      --emerald-dark: #047857;
+      --coral: #f97316;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --red: #f87171;
+      --red-dark: #991b1b;
+      --blue: #60a5fa;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      touch-action: none;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 500px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px 6px;
+      background: rgba(19, 28, 49, 0.95);
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Telemetry HUD */
+    .hud-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: #0f172a;
+      border-bottom: 1px solid rgba(44, 62, 94, 0.7);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-state {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: #93c5fd;
+    }
+
+    .pill-state.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .pill-state.good {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    .pill-fixed {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+
+    .pill-fixed.partial {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+
+    .pill-fixed.secured {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #6ee7b7;
+    }
+
+    .pill-score {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+    }
+
+    /* Coach / Hint Bar */
+    .coach-bar {
+      padding: 6px 10px;
+      background: rgba(30, 41, 59, 0.92);
+      border-bottom: 1px solid var(--border);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .coach-badge {
+      background: #2563eb;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .coach-badge.solo {
+      background: #7c3aed;
+    }
+
+    .coach-text {
+      font-size: 12px;
+      line-height: 1.28;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    /* Stage (SVG Rig Canvas) */
+    .stage-wrap {
+      flex: 1 1 auto;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 25%, #1e293b 0%, #0f172a 75%);
+    }
+
+    #rig-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      max-height: 100%;
+    }
+
+    /* Interactive SVG animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.95; }
+      50% { transform: scale(1.14); opacity: 0.35; }
+      100% { transform: scale(0.92); opacity: 0.95; }
+    }
+
+    @keyframes flashRed {
+      0%, 100% { fill: #ef4444; stroke: #fecaca; }
+      50% { fill: #991b1b; stroke: #ef4444; }
+    }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: stageShake 0.36s ease;
+    }
+
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .locker-unlocked {
+      animation: flashRed 0.75s ease-in-out infinite;
+    }
+
+    .hit-target {
+      cursor: pointer;
+    }
+
+    /* Floating Toast */
+    #toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--emerald);
+      color: #ecfdf5;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      max-width: 92%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.info {
+      border-color: var(--blue);
+      color: #eff6ff;
+    }
+
+    /* Compact Two-Row Android Control Dock */
+    .dock {
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 7px 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dock-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .dock-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      line-height: 1.15;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn .btn-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      text-align: center;
+    }
+
+    .dock-btn .btn-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-top: 2px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+
+    .dock-btn.selected {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.35);
+    }
+
+    .dock-btn.pas1-border { border-color: rgba(251, 146, 60, 0.55); }
+    .dock-btn.pas2-border { border-color: rgba(52, 211, 153, 0.55); }
+    .dock-btn.climber-border { border-color: rgba(249, 115, 22, 0.5); }
+    .dock-btn.belayer-border { border-color: rgba(56, 189, 248, 0.5); }
+    .dock-btn.both-border { border-color: rgba(148, 163, 184, 0.45); }
+
+    .dock-btn.status-unlocked {
+      border-color: #ef4444;
+      background: rgba(153, 27, 27, 0.45);
+    }
+
+    .dock-btn.status-unlocked .btn-sub {
+      color: #fca5a5;
+    }
+
+    .dock-btn.status-locked {
+      border-color: #34d399;
+      background: rgba(6, 78, 59, 0.45);
+    }
+
+    .dock-btn.status-locked .btn-sub {
+      color: #6ee7b7;
+    }
+
+    /* Row 2 action buttons */
+    .act-take { background: rgba(37, 99, 235, 0.25); border-color: rgba(96, 165, 250, 0.6); }
+    .act-slack { background: rgba(217, 119, 6, 0.24); border-color: rgba(251, 191, 36, 0.6); }
+    .act-test { background: rgba(124, 58, 237, 0.24); border-color: rgba(167, 139, 250, 0.6); }
+    .act-lower { background: rgba(5, 150, 105, 0.25); border-color: rgba(52, 211, 153, 0.6); }
+    .act-trap { background: rgba(185, 28, 28, 0.35); border-color: rgba(248, 113, 113, 0.75); color: #fee2e2; }
+    .act-trap .btn-sub { color: #fca5a5; }
+
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75); }
+      50% { box-shadow: 0 0 0 5px rgba(56, 189, 248, 0); }
+    }
+
+    .dock-btn.guided-pulse {
+      animation: btnPulse 1.3s ease-in-out infinite;
+      border-color: #38bdf8 !important;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #131c31;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-card.danger {
+      border-color: #ef4444;
+    }
+
+    .modal-card.victory {
+      border-color: #34d399;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .tag-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .tag-victory { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    .tag-settings { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .modal-body {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #cbd5e1;
+    }
+
+    .modal-rule {
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 3px solid #ef4444;
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary.danger { background: #dc2626; }
+    .btn-primary.success { background: #059669; }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Settings controls */
+    .setting-row {
+      margin-bottom: 12px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+
+    .setting-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .setting-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .setting-toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">Anchor Clean</span>
+        <span class="brand-sub">v2 · Mussy Hooks</span>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="Game Mode">
+        <button id="btn-mode-guided" class="mode-btn active" type="button">Guided</button>
+        <button id="btn-mode-solo" class="mode-btn" type="button">Solo</button>
+      </div>
+      <div class="top-actions">
+        <button id="btn-reset" class="icon-btn" type="button" title="Restart Clean" aria-label="Restart">↺</button>
+        <button id="btn-settings" class="icon-btn" type="button" title="Instructor Settings" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Live Safety HUD -->
+    <div class="hud-strip">
+      <div id="hud-state" class="pill pill-state warn">AT TOP (ON WALL)</div>
+      <div id="hud-fixed" class="pill pill-fixed">FIXED POINTS: 0/2</div>
+      <div id="hud-score" class="pill pill-score">STEP 1/9</div>
+    </div>
+
+    <!-- Coach / Objective Bar -->
+    <div class="coach-bar">
+      <span id="coach-badge" class="coach-badge">STEP 1</span>
+      <div id="coach-text" class="coach-text">You reached the top! Call <strong>"Take!"</strong> first before letting go of the wall.</div>
+    </div>
+
+    <!-- Interactive SVG Wall & Anchor Rig -->
+    <main class="stage-wrap" id="stage-wrap">
+      <div id="toast"></div>
+
+      <svg id="rig-svg" viewBox="0 0 380 470" preserveAspectRatio="xMidYMid meet" aria-label="Climbing Anchor Simulator">
+        <defs>
+          <!-- Granite Wall Gradient -->
+          <linearGradient id="rockGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#223047" />
+            <stop offset="55%" stop-color="#172235" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+
+          <!-- Steel Hardware Gradient -->
+          <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e2e8f0" />
+            <stop offset="50%" stop-color="#94a3b8" />
+            <stop offset="100%" stop-color="#475569" />
+          </linearGradient>
+
+          <!-- Quickdraw Dogbone Gradient -->
+          <linearGradient id="dogboneGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0284c7" />
+          </linearGradient>
+
+          <!-- Harness Gradient -->
+          <linearGradient id="harnessGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="100%" stop-color="#1e293b" />
+          </linearGradient>
+
+          <!-- Soft Glow Filter -->
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Rock Wall Background & Features -->
+        <rect x="0" y="0" width="380" height="470" fill="url(#rockGrad)" />
+        <polygon points="0,0 135,0 90,140 0,210" fill="#1e2c42" opacity="0.55" />
+        <polygon points="380,0 245,0 295,160 380,240" fill="#1a263a" opacity="0.55" />
+        <path d="M 35 120 Q 120 155 185 110 T 355 145" fill="none" stroke="#0b1120" stroke-width="2" opacity="0.35" />
+        <path d="M 15 290 Q 110 260 215 305 T 370 280" fill="none" stroke="#0b1120" stroke-width="2" opacity="0.3" />
+        <text x="190" y="24" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="1.8">FIXED TWO-BOLT MUSSY HOOK ANCHOR</text>
+
+        <!-- Anchor Chains (Static Fixed Hardware) -->
+        <g id="layer-chains">
+          <!-- Chain 1 (x=115, y=82..172) -->
+          <g stroke="#94a3b8" stroke-width="4" fill="none">
+            <rect x="110" y="82" width="10" height="22" rx="5" />
+            <line x1="115" y1="99" x2="115" y2="117" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+            <rect x="110" y="112" width="10" height="22" rx="5" />
+            <line x1="115" y1="129" x2="115" y2="147" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+            <rect x="110" y="142" width="10" height="22" rx="5" />
+            <line x1="115" y1="159" x2="115" y2="175" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+          <!-- Chain 2 (x=265, y=82..172) -->
+          <g stroke="#94a3b8" stroke-width="4" fill="none">
+            <rect x="260" y="82" width="10" height="22" rx="5" />
+            <line x1="265" y1="99" x2="265" y2="117" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+            <rect x="260" y="112" width="10" height="22" rx="5" />
+            <line x1="265" y1="129" x2="265" y2="147" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+            <rect x="260" y="142" width="10" height="22" rx="5" />
+            <line x1="265" y1="159" x2="265" y2="175" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- Dynamic Rope Layer (Behind draws/mussys front gates) -->
+        <g id="layer-ropes">
+          <!-- Belayer Strand (Cyan) -->
+          <path id="rope-belayer-bg" d="" fill="none" stroke="#0c4a6e" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="rope-belayer" d="" fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="rope-belayer-weave" d="" fill="none" stroke="#bae6fd" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round" opacity="0.65" />
+
+          <!-- Climber Strand (Coral-Orange) -->
+          <path id="rope-climber-bg" d="" fill="none" stroke="#7c2d12" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="rope-climber" d="" fill="none" stroke="#f97316" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="rope-climber-weave" d="" fill="none" stroke="#fed7aa" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round" opacity="0.7" />
+
+          <!-- Strand Legend Labels -->
+          <g id="strand-tags">
+            <rect x="288" y="348" width="84" height="19" rx="5" fill="rgba(11,17,32,0.82)" stroke="#38bdf8" stroke-width="1" />
+            <text x="330" y="361" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">BELAYER ↓</text>
+
+            <rect x="112" y="316" width="82" height="19" rx="5" fill="rgba(11,17,32,0.82)" stroke="#f97316" stroke-width="1" />
+            <text x="153" y="329" text-anchor="middle" fill="#fdba74" font-size="9" font-weight="800">CLIMBER ↑</text>
+          </g>
+        </g>
+
+        <!-- Bolts Layer -->
+        <g id="layer-bolts">
+          <!-- Bolt 1 -->
+          <g id="bolt-1" class="hit-target" data-target="bolt-1">
+            <circle id="pulse-bolt-1" class="pulse-ring" cx="115" cy="68" r="28" fill="none" stroke="#38bdf8" stroke-width="3" style="display:none;" />
+            <!-- Hanger Plate -->
+            <path d="M 101 58 C 101 49 129 49 129 58 L 126 83 C 125 89 105 89 104 83 Z" fill="url(#steelGrad)" stroke="#1e293b" stroke-width="1.5" />
+            <!-- Clip Eye -->
+            <ellipse cx="115" cy="77" rx="7.5" ry="6" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+            <!-- Bolt Nut -->
+            <circle cx="115" cy="61" r="6.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="115" cy="61" r="2.5" fill="#475569" />
+            <text x="115" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800">BOLT 1</text>
+            <!-- Expanded Touch Target -->
+            <circle cx="115" cy="68" r="32" fill="transparent" />
+          </g>
+
+          <!-- Bolt 2 -->
+          <g id="bolt-2" class="hit-target" data-target="bolt-2">
+            <circle id="pulse-bolt-2" class="pulse-ring" cx="265" cy="68" r="28" fill="none" stroke="#38bdf8" stroke-width="3" style="display:none;" />
+            <path d="M 251 58 C 251 49 279 49 279 58 L 276 83 C 275 89 255 89 254 83 Z" fill="url(#steelGrad)" stroke="#1e293b" stroke-width="1.5" />
+            <ellipse cx="265" cy="77" rx="7.5" ry="6" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+            <circle cx="265" cy="61" r="6.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="265" cy="61" r="2.5" fill="#475569" />
+            <text x="265" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800">BOLT 2</text>
+            <circle cx="265" cy="68" r="32" fill="transparent" />
+          </g>
+        </g>
+
+        <!-- Mussy Hooks Layer -->
+        <g id="layer-mussys">
+          <!-- Mussy Hook 1 (x=115, y=198) -->
+          <g id="mussy-1" class="hit-target" data-target="mussy-1">
+            <circle id="pulse-mussy-1" class="pulse-ring" cx="115" cy="198" r="30" fill="none" stroke="#38bdf8" stroke-width="3" style="display:none;" />
+            <!-- Hook Body -->
+            <path d="M 115 170 C 127 170 132 181 132 197 C 132 214 123 224 114 224 C 103 224 98 214 99 203" fill="none" stroke="url(#steelGrad)" stroke-width="7" stroke-linecap="round" />
+            <!-- Spring Gate -->
+            <line id="mussy-gate-1" x1="111" y1="175" x2="100" y2="203" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" />
+            <!-- Status Ring / Check -->
+            <g id="mussy-badge-1" style="display:none;">
+              <circle cx="138" cy="184" r="10" fill="#059669" stroke="#ecfdf5" stroke-width="1.5" />
+              <text x="138" y="188" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">✓</text>
+            </g>
+            <text x="115" y="241" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" id="mussy-lbl-1">MUSSY 1</text>
+            <circle cx="115" cy="198" r="34" fill="transparent" />
+          </g>
+
+          <!-- Mussy Hook 2 (x=265, y=198) -->
+          <g id="mussy-2" class="hit-target" data-target="mussy-2">
+            <circle id="pulse-mussy-2" class="pulse-ring" cx="265" cy="198" r="30" fill="none" stroke="#38bdf8" stroke-width="3" style="display:none;" />
+            <path d="M 265 170 C 253 170 248 181 248 197 C 248 214 257 224 266 224 C 277 224 282 214 281 203" fill="none" stroke="url(#steelGrad)" stroke-width="7" stroke-linecap="round" />
+            <line id="mussy-gate-2" x1="269" y1="175" x2="280" y2="203" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" />
+            <g id="mussy-badge-2" style="display:none;">
+              <circle cx="242" cy="184" r="10" fill="#059669" stroke="#ecfdf5" stroke-width="1.5" />
+              <text x="242" y="188" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">✓</text>
+            </g>
+            <text x="265" y="241" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" id="mussy-lbl-2">MUSSY 2</text>
+            <circle cx="265" cy="198" r="34" fill="transparent" />
+          </g>
+        </g>
+
+        <!-- Temporary Top-Rope Quickdraws Layer -->
+        <g id="layer-draws">
+          <!-- Quickdraw 1 (left of Bolt 1) -->
+          <g id="draw-1" class="hit-target" data-target="draw-1">
+            <circle id="pulse-draw-1" class="pulse-ring" cx="62" cy="140" r="32" fill="none" stroke="#fbbf24" stroke-width="3" style="display:none;" />
+            <!-- Top Biner linking Bolt 1 to Dogbone -->
+            <path d="M 107 79 C 88 80 74 91 69 107" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <ellipse cx="83" cy="95" rx="14" ry="8" transform="rotate(-38 83 95)" fill="none" stroke="#cbd5e1" stroke-width="4" />
+            <!-- Dogbone Webbing -->
+            <rect x="57" y="106" width="14" height="52" rx="6" transform="rotate(8 64 132)" fill="url(#dogboneGrad)" stroke="#0c4a6e" stroke-width="1.5" />
+            <line x1="65" y1="114" x2="62" y2="150" stroke="#e0f2fe" stroke-width="2" stroke-dasharray="4 4" />
+            <!-- Bottom Rope-End Biner -->
+            <rect x="49" y="156" width="22" height="32" rx="10" fill="none" stroke="#fbbf24" stroke-width="4.5" />
+            <line x1="71" y1="165" x2="71" y2="179" stroke="#fef3c7" stroke-width="3.5" stroke-linecap="round" />
+            <text x="32" y="138" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">DRAW</text>
+            <text x="32" y="149" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">1</text>
+            <!-- Generous Touch Area -->
+            <rect x="18" y="84" width="66" height="114" rx="16" fill="transparent" />
+          </g>
+
+          <!-- Quickdraw 2 (right of Bolt 2) -->
+          <g id="draw-2" class="hit-target" data-target="draw-2">
+            <circle id="pulse-draw-2" class="pulse-ring" cx="318" cy="140" r="32" fill="none" stroke="#fbbf24" stroke-width="3" style="display:none;" />
+            <path d="M 273 79 C 292 80 306 91 311 107" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <ellipse cx="297" cy="95" rx="14" ry="8" transform="rotate(38 297 95)" fill="none" stroke="#cbd5e1" stroke-width="4" />
+            <rect x="309" y="106" width="14" height="52" rx="6" transform="rotate(-8 316 132)" fill="url(#dogboneGrad)" stroke="#0c4a6e" stroke-width="1.5" />
+            <line x1="315" y1="114" x2="318" y2="150" stroke="#e0f2fe" stroke-width="2" stroke-dasharray="4 4" />
+            <rect x="309" y="156" width="22" height="32" rx="10" fill="none" stroke="#fbbf24" stroke-width="4.5" />
+            <line x1="309" y1="165" x2="309" y2="179" stroke="#fef3c7" stroke-width="3.5" stroke-linecap="round" />
+            <text x="348" y="138" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">DRAW</text>
+            <text x="348" y="149" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">2</text>
+            <rect x="296" y="84" width="66" height="114" rx="16" fill="transparent" />
+          </g>
+        </g>
+
+        <!-- Personal Tethers (PAS 1 Orange & PAS 2 Emerald) -->
+        <g id="layer-pas">
+          <!-- PAS 1 Tether Line -->
+          <path id="pas1-line-bg" d="" fill="none" stroke="#7c2d12" stroke-width="9" stroke-linecap="round" style="display:none;" />
+          <path id="pas1-line" d="" fill="none" stroke="#fb923c" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="10 4" style="display:none;" />
+
+          <!-- PAS 2 Tether Line -->
+          <path id="pas2-line-bg" d="" fill="none" stroke="#064e3b" stroke-width="9" stroke-linecap="round" style="display:none;" />
+          <path id="pas2-line" d="" fill="none" stroke="#34d399" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="10 4" style="display:none;" />
+
+          <!-- PAS 1 Interactive Screwgate Locker -->
+          <g id="pas1-locker" class="hit-target" data-target="pas1-locker" style="display:none;">
+            <circle id="pulse-pas1-locker" class="pulse-ring" cx="0" cy="0" r="26" fill="none" stroke="#fb923c" stroke-width="3" style="display:none;" />
+            <rect x="-11" y="-17" width="22" height="34" rx="9" fill="rgba(15,23,42,0.55)" stroke="#fb923c" stroke-width="4" />
+            <!-- Screwgate Sleeve -->
+            <rect id="pas1-sleeve" x="6" y="-8" width="9" height="16" rx="3" fill="#ef4444" stroke="#fecaca" stroke-width="1.5" />
+            <!-- Label Pill -->
+            <rect id="pas1-tag-bg" x="-44" y="21" width="88" height="17" rx="5" fill="#991b1b" stroke="#f87171" stroke-width="1.2" />
+            <text id="pas1-tag-txt" x="0" y="33" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="900">PAS 1 UNLOCKED</text>
+            <circle cx="0" cy="0" r="32" fill="transparent" />
+          </g>
+
+          <!-- PAS 2 Interactive Screwgate Locker -->
+          <g id="pas2-locker" class="hit-target" data-target="pas2-locker" style="display:none;">
+            <circle id="pulse-pas2-locker" class="pulse-ring" cx="0" cy="0" r="26" fill="none" stroke="#34d399" stroke-width="3" style="display:none;" />
+            <rect x="-11" y="-17" width="22" height="34" rx="9" fill="rgba(15,23,42,0.55)" stroke="#34d399" stroke-width="4" />
+            <rect id="pas2-sleeve" x="6" y="-8" width="9" height="16" rx="3" fill="#ef4444" stroke="#fecaca" stroke-width="1.5" />
+            <rect id="pas2-tag-bg" x="-44" y="21" width="88" height="17" rx="5" fill="#991b1b" stroke="#f87171" stroke-width="1.2" />
+            <text id="pas2-tag-txt" x="0" y="33" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="900">PAS 2 UNLOCKED</text>
+            <circle cx="0" cy="0" r="32" fill="transparent" />
+          </g>
+        </g>
+
+        <!-- Climber Harness Group (Moves subtly on weight/lower) -->
+        <g id="layer-harness" transform="translate(0, 0)" style="transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);">
+          <!-- Left & Right Gear Loops -->
+          <path d="M 118 408 C 94 415 96 436 124 434" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+          <path d="M 262 408 C 286 415 284 436 256 434" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Stowed PAS 1 on Left Gear Loop -->
+          <g id="stowed-pas1">
+            <path d="M 108 424 C 95 436 105 453 118 444" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round" />
+            <text x="84" y="446" text-anchor="middle" fill="#fb923c" font-size="8.5" font-weight="800">PAS 1</text>
+          </g>
+
+          <!-- Stowed PAS 2 on Right Gear Loop -->
+          <g id="stowed-pas2">
+            <path d="M 272 424 C 285 436 275 453 262 444" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" />
+            <text x="296" y="446" text-anchor="middle" fill="#34d399" font-size="8.5" font-weight="800">PAS 2</text>
+          </g>
+
+          <!-- Racked Cleaned Quickdraws -->
+          <g id="racked-draw-1" style="display:none;">
+            <rect x="114" y="424" width="10" height="22" rx="4" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.2" />
+            <text x="119" y="456" text-anchor="middle" fill="#7dd3fc" font-size="8" font-weight="800">D1</text>
+          </g>
+          <g id="racked-draw-2" style="display:none;">
+            <rect x="256" y="424" width="10" height="22" rx="4" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.2" />
+            <text x="261" y="456" text-anchor="middle" fill="#7dd3fc" font-size="8" font-weight="800">D2</text>
+          </g>
+
+          <!-- Leg Loops -->
+          <ellipse cx="145" cy="442" rx="34" ry="15" fill="none" stroke="#334155" stroke-width="11" />
+          <ellipse cx="235" cy="442" rx="34" ry="15" fill="none" stroke="#334155" stroke-width="11" />
+
+          <!-- Waistbelt -->
+          <rect x="114" y="388" width="152" height="26" rx="11" fill="url(#harnessGrad)" stroke="#475569" stroke-width="2" />
+          <rect x="150" y="395" width="80" height="12" rx="5" fill="#0f172a" opacity="0.45" />
+
+          <!-- Belay Loop -->
+          <rect x="183" y="398" width="14" height="32" rx="7" fill="none" stroke="#f59e0b" stroke-width="5" />
+
+          <!-- Figure-8 Tie-In Knot -->
+          <g id="fig8-knot">
+            <circle cx="190" cy="387" r="7.5" fill="#f97316" stroke="#7c2d12" stroke-width="2" />
+            <circle cx="190" cy="398" r="6.5" fill="#ea580c" stroke="#7c2d12" stroke-width="2" />
+            <line x1="186" y1="383" x2="194" y2="391" stroke="#fed7aa" stroke-width="1.8" />
+            <line x1="194" y1="383" x2="186" y2="391" stroke="#fed7aa" stroke-width="1.8" />
+          </g>
+
+          <text x="190" y="462" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" letter-spacing="0.8">CLIMBER HARNESS (TIED IN)</text>
+        </g>
+
+        <!-- Weight Test Verified Banner Overlay inside SVG -->
+        <g id="weight-test-fx" style="display:none;">
+          <rect x="108" y="254" width="164" height="26" rx="13" fill="rgba(5, 150, 105, 0.92)" stroke="#a7f3d0" stroke-width="1.5" />
+          <text x="190" y="271" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900" letter-spacing="0.6">✓ WEIGHT TEST VERIFIED</text>
+        </g>
+      </svg>
+    </main>
+
+    <!-- Compact Two-Row Android Control Dock -->
+    <footer class="dock">
+      <!-- Row 1: Tethers & Rope Strands -->
+      <div class="dock-row">
+        <button id="btn-pas1" class="dock-btn pas1-border" type="button">
+          <span class="btn-label"><span class="dot" style="background:#fb923c;"></span>PAS 1</span>
+          <span id="sub-pas1" class="btn-sub">Stowed</span>
+        </button>
+        <button id="btn-pas2" class="dock-btn pas2-border" type="button">
+          <span class="btn-label"><span class="dot" style="background:#34d399;"></span>PAS 2</span>
+          <span id="sub-pas2" class="btn-sub">Stowed</span>
+        </button>
+        <button id="btn-climber" class="dock-btn climber-border" type="button">
+          <span class="btn-label"><span class="dot" style="background:#f97316;"></span>Climber</span>
+          <span class="btn-sub">Strand</span>
+        </button>
+        <button id="btn-belayer" class="dock-btn belayer-border" type="button">
+          <span class="btn-label"><span class="dot" style="background:#38bdf8;"></span>Belayer</span>
+          <span class="btn-sub">Strand</span>
+        </button>
+        <button id="btn-both" class="dock-btn both-border" type="button">
+          <span class="btn-label">Both</span>
+          <span class="btn-sub">Strands</span>
+        </button>
+      </div>
+
+      <!-- Row 2: Belayer Commands & Safety Actions -->
+      <div class="dock-row">
+        <button id="btn-take" class="dock-btn act-take" type="button">
+          <span class="btn-label">Take!</span>
+          <span class="btn-sub">Pull Tight</span>
+        </button>
+        <button id="btn-slack" class="dock-btn act-slack" type="button">
+          <span class="btn-label">Slack!</span>
+          <span class="btn-sub">Feed Rope</span>
+        </button>
+        <button id="btn-weight" class="dock-btn act-test" type="button">
+          <span class="btn-label">Weight</span>
+          <span class="btn-sub">Test Hooks</span>
+        </button>
+        <button id="btn-lower" class="dock-btn act-lower" type="button">
+          <span class="btn-label">Lower!</span>
+          <span class="btn-sub">Descend</span>
+        </button>
+        <button id="btn-offbelay" class="dock-btn act-trap" type="button">
+          <span class="btn-label">Off Belay!</span>
+          <span class="btn-sub">Release</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Safety Violation Modal -->
+    <div id="modal-violation" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card danger">
+        <span id="viol-tag" class="modal-tag tag-danger">SAFETY VIOLATION</span>
+        <h2 id="viol-title" class="modal-title">Hazard Detected</h2>
+        <p id="viol-body" class="modal-body"></p>
+        <div id="viol-rule" class="modal-rule"></div>
+        <div class="modal-actions">
+          <button id="btn-viol-close" class="btn-primary danger" type="button">Got It — Fix It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="modal-victory" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card victory">
+        <span class="modal-tag tag-victory">SAFE LOWER COMPLETE</span>
+        <h2 id="vic-title" class="modal-title">Cleanly Lowered!</h2>
+        <p id="vic-body" class="modal-body">You stayed on belay the entire time, maintained two locked points of contact while manipulating the anchor, transferred a clean single strand into both mussy hooks, and weight-tested before unclipping your tethers.</p>
+        <div class="modal-stats">
+          <div class="stat-box">
+            <div id="vic-score" class="stat-val">100</div>
+            <div class="stat-lbl">Safety Score</div>
+          </div>
+          <div class="stat-box">
+            <div id="vic-mistakes" class="stat-val">0</div>
+            <div class="stat-lbl">Mistakes</div>
+          </div>
+          <div class="stat-box">
+            <div id="vic-streak" class="stat-val">1</div>
+            <div class="stat-lbl">Solo Streak</div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-vic-again" class="btn-secondary" type="button">Climb Again</button>
+          <button id="btn-vic-solo" class="btn-primary success" type="button">Try Solo Test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructor Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <span class="modal-tag tag-settings">INSTRUCTOR SETTINGS</span>
+        <h2 class="modal-title">Anchor Protocol Rules</h2>
+
+        <div class="setting-row">
+          <label class="setting-label" for="set-transfer">Draw Transfer Order</label>
+          <select id="set-transfer" class="setting-select">
+            <option value="both_first">Clip BOTH Mussy Hooks First (Strictest)</option>
+            <option value="side_by_side">Allow One Side at a Time (Clip Mussy → Strip Draw)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="set-strand">Preferred Strand Through Mussy Hooks</label>
+          <select id="set-strand" class="setting-select">
+            <option value="any">Either Single Strand (No Double / No Cross)</option>
+            <option value="climber">Climber's Strand Only</option>
+            <option value="belayer">Belayer's Strand Only</option>
+          </select>
+        </div>
+
+        <label class="setting-toggle-row">
+          <span>Synthesized Sound Effects</span>
+          <input id="set-sound" type="checkbox" checked />
+        </label>
+
+        <div class="modal-actions">
+          <button id="btn-clear-stats" class="btn-secondary" type="button">Reset Stats</button>
+          <button id="btn-settings-close" class="btn-primary" type="button">Save & Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. PROCEDURAL WEB AUDIO ENGINE (Zero external files, Android safe)
+      ===================================================================== */
+      const AudioFX = {
+        ctx: null,
+        enabled: true,
+
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            this.ctx = new Ctx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+
+        tone(freq, dur, type = 'sine', gainVal = 0.14, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        },
+
+        playClip() {
+          this.tone(2400, 0.06, 'triangle', 0.14, 0);
+          this.tone(3650, 0.05, 'sine', 0.1, 0.02);
+        },
+
+        playLock() {
+          this.tone(920, 0.045, 'square', 0.07, 0);
+          this.tone(1480, 0.06, 'triangle', 0.12, 0.055);
+        },
+
+        playStrip() {
+          this.tone(2100, 0.05, 'sine', 0.1, 0);
+          this.tone(2750, 0.05, 'sine', 0.1, 0.045);
+          this.tone(3200, 0.06, 'triangle', 0.11, 0.09);
+        },
+
+        playCallout() {
+          this.tone(523.25, 0.09, 'sine', 0.13, 0);
+          this.tone(698.46, 0.14, 'sine', 0.14, 0.08);
+        },
+
+        playWeight() {
+          this.tone(160, 0.16, 'triangle', 0.18, 0);
+          this.tone(440, 0.12, 'sine', 0.1, 0.09);
+          this.tone(659.25, 0.18, 'sine', 0.12, 0.16);
+        },
+
+        playError() {
+          this.tone(165, 0.16, 'sawtooth', 0.13, 0);
+          this.tone(122, 0.24, 'sawtooth', 0.15, 0.15);
+        },
+
+        playVictory() {
+          const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+          notes.forEach((n, i) => this.tone(n, 0.22, 'triangle', 0.13, i * 0.085));
+        }
+      };
+
+      /* =====================================================================
+         2. PERSISTENCE & INSTRUCTOR SETTINGS
+      ===================================================================== */
+      const STORAGE_KEY = 'anchorCleanMussyV2';
+
+      const defaultStore = {
+        soloStreak: 0,
+        bestScore: 100,
+        totalCleans: 0,
+        settings: {
+          transferOrder: 'both_first', // 'both_first' | 'side_by_side'
+          strandPref: 'any',           // 'any' | 'climber' | 'belayer'
+          soundEnabled: true
+        }
+      };
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultStore));
+          const parsed = JSON.parse(raw);
+          return {
+            soloStreak: Number(parsed.soloStreak) || 0,
+            bestScore: Number(parsed.bestScore) || 0,
+            totalCleans: Number(parsed.totalCleans) || 0,
+            settings: {
+              transferOrder: parsed.settings?.transferOrder || 'both_first',
+              strandPref: parsed.settings?.strandPref || 'any',
+              soundEnabled: parsed.settings?.soundEnabled !== false
+            }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultStore));
+        }
+      }
+
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (e) {
+          /* Ignore storage quota/private mode errors */
+        }
+      }
+
+      let store = loadStore();
+      AudioFX.enabled = store.settings.soundEnabled;
+
+      /* =====================================================================
+         3. TOPOLOGICAL STATE MACHINE
+      ===================================================================== */
+      let state = createInitialState('guided');
+
+      function createInitialState(mode) {
+        return {
+          mode: mode,                  // 'guided' | 'solo'
+          initialTakeDone: false,
+          pas1: { bolt: null, locked: false }, // bolt: null | 1 | 2
+          pas2: { bolt: null, locked: false },
+          draws: { 1: true, 2: true }, // true = on bolt, false = stripped to harness
+          mussys: { 1: null, 2: null },// null | 'climber' | 'belayer'
+          ropeState: 'ON_WALL',        // 'ON_WALL' | 'TIGHT' | 'SLACK' | 'TESTED' | 'LOWERING'
+          weightTested: false,
+          selectedTool: null,          // null | 'pas1' | 'pas2' | 'climber' | 'belayer' | 'both'
+          score: 100,
+          mistakes: 0,
+          completed: false
+        };
+      }
+
+      function getFixedLockedCount() {
+        const bolts = new Set();
+        if (state.pas1.bolt && state.pas1.locked) bolts.add(state.pas1.bolt);
+        if (state.pas2.bolt && state.pas2.locked) bolts.add(state.pas2.bolt);
+        return bolts.size;
+      }
+
+      function hasTwoFixedPoints() {
+        return getFixedLockedCount() === 2;
+      }
+
+      function getDrawsRemaining() {
+        return (state.draws[1] ? 1 : 0) + (state.draws[2] ? 1 : 0);
+      }
+
+      function getPasClippedCount() {
+        return (state.pas1.bolt ? 1 : 0) + (state.pas2.bolt ? 1 : 0);
+      }
+
+      function isStrandAllowedBySettings(strand) {
+        if (strand !== 'climber' && strand !== 'belayer') return false;
+        if (store.settings.strandPref === 'any') return true;
+        return store.settings.strandPref === strand;
+      }
+
+      function areBothMussysClean() {
+        const m1 = state.mussys[1];
+        const m2 = state.mussys[2];
+        if (!m1 || !m2) return false;
+        if (m1 !== m2) return false;
+        return isStrandAllowedBySettings(m1);
+      }
+
+      function getGuidedStepInfo() {
+        if (state.completed) {
+          return { step: 9, badge: 'DONE', text: 'Safe lower complete! Great anchor hygiene.', pulseBtn: null, pulseTargets: [] };
+        }
+        if (!state.initialTakeDone) {
+          return {
+            step: 1,
+            badge: 'STEP 1/9',
+            text: 'You reached the anchors! Call <strong>"Take!"</strong> first so your belayer holds you before you let go of the wall.',
+            pulseBtn: 'btn-take',
+            pulseTargets: []
+          };
+        }
+
+        // Step 2: PAS 1 clipped & locked
+        if (!state.pas1.bolt) {
+          const targets = state.selectedTool === 'pas1'
+            ? [1, 2].filter(b => state.pas2.bolt !== b).map(b => 'pulse-bolt-' + b)
+            : [];
+          return {
+            step: 2,
+            badge: 'STEP 2/9',
+            text: state.selectedTool === 'pas1'
+              ? 'Tap <strong>Bolt 1</strong> (or Bolt 2) to clip <strong>PAS 1</strong> directly to a fixed bolt hanger.'
+              : 'Tap <strong>PAS 1</strong> below, then tap a fixed bolt hanger for your 1st point of contact.',
+            pulseBtn: state.selectedTool === 'pas1' ? null : 'btn-pas1',
+            pulseTargets: targets
+          };
+        }
+        if (!state.pas1.locked) {
+          return {
+            step: 2,
+            badge: 'STEP 2/9',
+            text: 'Tap the <strong>flashing red PAS 1 locker</strong> (or PAS 1 button) to screw the gate shut.',
+            pulseBtn: 'btn-pas1',
+            pulseTargets: ['pulse-pas1-locker']
+          };
+        }
+
+        // Step 3: PAS 2 clipped to OTHER bolt & locked
+        if (!state.pas2.bolt) {
+          const otherBolt = state.pas1.bolt === 1 ? 2 : 1;
+          return {
+            step: 3,
+            badge: 'STEP 3/9',
+            text: state.selectedTool === 'pas2'
+              ? `Tap <strong>Bolt ${otherBolt}</strong> to clip <strong>PAS 2</strong> to the OTHER independent bolt (2/2 redundancy).`
+              : `Tap <strong>PAS 2</strong> below, then clip it to <strong>Bolt ${otherBolt}</strong> for your 2nd independent fixed point.`,
+            pulseBtn: state.selectedTool === 'pas2' ? null : 'btn-pas2',
+            pulseTargets: state.selectedTool === 'pas2' ? ['pulse-bolt-' + otherBolt] : []
+          };
+        }
+        if (!state.pas2.locked) {
+          return {
+            step: 3,
+            badge: 'STEP 3/9',
+            text: 'Tap the <strong>flashing red PAS 2 locker</strong> to lock it and reach <strong>FIXED POINTS: 2/2</strong>.',
+            pulseBtn: 'btn-pas2',
+            pulseTargets: ['pulse-pas2-locker']
+          };
+        }
+
+        // Step 4: Call Slack
+        if (state.ropeState !== 'SLACK' && (!areBothMussysClean() || getDrawsRemaining() > 0)) {
+          return {
+            step: 4,
+            badge: 'STEP 4/9',
+            text: 'You have 2 locked fixed points! Call <strong>"Slack!"</strong> so you have enough rope to clip the mussy hooks.',
+            pulseBtn: 'btn-slack',
+            pulseTargets: []
+          };
+        }
+
+        // Step 5: Clip single strand into BOTH mussy hooks
+        if (!areBothMussysClean()) {
+          const existingStrand = state.mussys[1] || state.mussys[2];
+          const preferred = store.settings.strandPref !== 'any'
+            ? store.settings.strandPref
+            : (existingStrand || 'climber');
+          const strandSelected = state.selectedTool === 'climber' || state.selectedTool === 'belayer';
+          const validSelected = strandSelected &&
+            isStrandAllowedBySettings(state.selectedTool) &&
+            (!existingStrand || state.selectedTool === existingStrand);
+
+          const openMussys = [1, 2].filter(m => !state.mussys[m]).map(m => 'pulse-mussy-' + m);
+          const prefLabel = preferred === 'climber' ? 'Climber Strand' : 'Belayer Strand';
+
+          if (!validSelected) {
+            return {
+              step: 5,
+              badge: 'STEP 5/9',
+              text: existingStrand
+                ? `Select the SAME strand (<strong>${prefLabel}</strong>) to clip into the remaining mussy hook.`
+                : (store.settings.strandPref === 'any'
+                    ? 'Select ONE single strand (<strong>Climber</strong> or <strong>Belayer</strong> — never Both!) to clip into both mussy hooks.'
+                    : `Select <strong>${prefLabel}</strong> below to clip into both mussy hooks.`),
+              pulseBtn: preferred === 'climber' ? 'btn-climber' : 'btn-belayer',
+              pulseTargets: []
+            };
+          }
+          return {
+            step: 5,
+            badge: 'STEP 5/9',
+            text: 'Tap the highlighted <strong>Mussy Hook(s)</strong> to clip the single strand and snap the gates shut.',
+            pulseBtn: null,
+            pulseTargets: openMussys
+          };
+        }
+
+        // Step 6: Strip both Quickdraws
+        if (getDrawsRemaining() > 0) {
+          const remDraws = [1, 2].filter(d => state.draws[d]).map(d => 'pulse-draw-' + d);
+          return {
+            step: 6,
+            badge: 'STEP 6/9',
+            text: 'Both mussy hooks hold the rope cleanly! Tap both temporary <strong>Quickdraws</strong> to strip them onto your harness.',
+            pulseBtn: null,
+            pulseTargets: remDraws
+          };
+        }
+
+        // Step 7: Call Take! to weight the newly clipped mussys
+        if (state.ropeState === 'SLACK') {
+          return {
+            step: 7,
+            badge: 'STEP 7/9',
+            text: 'Draws are racked! Call <strong>"Take!"</strong> so your belayer pulls the slack tight through both mussy hooks.',
+            pulseBtn: 'btn-take',
+            pulseTargets: []
+          };
+        }
+
+        // Step 8: Weight Test
+        if (!state.weightTested) {
+          return {
+            step: 8,
+            badge: 'STEP 8/9',
+            text: 'Tap <strong>"Weight Test"</strong> to lean back onto the mussy hooks and verify they hold you <em>while still tethered</em>.',
+            pulseBtn: 'btn-weight',
+            pulseTargets: []
+          };
+        }
+
+        // Step 9: Unclip PAS 1 & PAS 2, then Call Lower!
+        if (getPasClippedCount() > 0) {
+          const targets = [];
+          if (state.pas1.bolt) targets.push('pulse-pas1-locker');
+          if (state.pas2.bolt) targets.push('pulse-pas2-locker');
+          return {
+            step: 9,
+            badge: 'STEP 9/9',
+            text: 'Weight test passed! Tap <strong>PAS 1 & PAS 2</strong> lockers (or buttons) to unclip both tethers from the bolts.',
+            pulseBtn: state.pas1.bolt ? 'btn-pas1' : 'btn-pas2',
+            pulseTargets: targets
+          };
+        }
+
+        return {
+          step: 9,
+          badge: 'STEP 9/9',
+          text: 'All gear cleaned and tethers stowed! Call <strong>"Lower!"</strong> to descend smoothly.',
+          pulseBtn: 'btn-lower',
+          pulseTargets: []
+        };
+      }
+
+      /* =====================================================================
+         4. DOM REFERENCES
+      ===================================================================== */
+      const el = {
+        stageWrap: document.getElementById('stage-wrap'),
+        toast: document.getElementById('toast'),
+        hudState: document.getElementById('hud-state'),
+        hudFixed: document.getElementById('hud-fixed'),
+        hudScore: document.getElementById('hud-score'),
+        coachBadge: document.getElementById('coach-badge'),
+        coachText: document.getElementById('coach-text'),
+
+        btnModeGuided: document.getElementById('btn-mode-guided'),
+        btnModeSolo: document.getElementById('btn-mode-solo'),
+        btnReset: document.getElementById('btn-reset'),
+        btnSettings: document.getElementById('btn-settings'),
+
+        btnPas1: document.getElementById('btn-pas1'),
+        subPas1: document.getElementById('sub-pas1'),
+        btnPas2: document.getElementById('btn-pas2'),
+        subPas2: document.getElementById('sub-pas2'),
+        btnClimber: document.getElementById('btn-climber'),
+        btnBelayer: document.getElementById('btn-belayer'),
+        btnBoth: document.getElementById('btn-both'),
+
+        btnTake: document.getElementById('btn-take'),
+        btnSlack: document.getElementById('btn-slack'),
+        btnWeight: document.getElementById('btn-weight'),
+        btnLower: document.getElementById('btn-lower'),
+        btnOffBelay: document.getElementById('btn-offbelay'),
+
+        // SVG Elements
+        ropeBelayerBg: document.getElementById('rope-belayer-bg'),
+        ropeBelayer: document.getElementById('rope-belayer'),
+        ropeBelayerWeave: document.getElementById('rope-belayer-weave'),
+        ropeClimberBg: document.getElementById('rope-climber-bg'),
+        ropeClimber: document.getElementById('rope-climber'),
+        ropeClimberWeave: document.getElementById('rope-climber-weave'),
+
+        draw1: document.getElementById('draw-1'),
+        draw2: document.getElementById('draw-2'),
+        rackedDraw1: document.getElementById('racked-draw-1'),
+        rackedDraw2: document.getElementById('racked-draw-2'),
+
+        mussyBadge1: document.getElementById('mussy-badge-1'),
+        mussyBadge2: document.getElementById('mussy-badge-2'),
+        mussyLbl1: document.getElementById('mussy-lbl-1'),
+        mussyLbl2: document.getElementById('mussy-lbl-2'),
+        mussyGate1: document.getElementById('mussy-gate-1'),
+        mussyGate2: document.getElementById('mussy-gate-2'),
+
+        pas1LineBg: document.getElementById('pas1-line-bg'),
+        pas1Line: document.getElementById('pas1-line'),
+        pas1Locker: document.getElementById('pas1-locker'),
+        pas1Sleeve: document.getElementById('pas1-sleeve'),
+        pas1TagBg: document.getElementById('pas1-tag-bg'),
+        pas1TagTxt: document.getElementById('pas1-tag-txt'),
+        stowedPas1: document.getElementById('stowed-pas1'),
+
+        pas2LineBg: document.getElementById('pas2-line-bg'),
+        pas2Line: document.getElementById('pas2-line'),
+        pas2Locker: document.getElementById('pas2-locker'),
+        pas2Sleeve: document.getElementById('pas2-sleeve'),
+        pas2TagBg: document.getElementById('pas2-tag-bg'),
+        pas2TagTxt: document.getElementById('pas2-tag-txt'),
+        stowedPas2: document.getElementById('stowed-pas2'),
+
+        layerHarness: document.getElementById('layer-harness'),
+        weightTestFx: document.getElementById('weight-test-fx'),
+
+        // Pulse Rings
+        pulses: {
+          'pulse-bolt-1': document.getElementById('pulse-bolt-1'),
+          'pulse-bolt-2': document.getElementById('pulse-bolt-2'),
+          'pulse-mussy-1': document.getElementById('pulse-mussy-1'),
+          'pulse-mussy-2': document.getElementById('pulse-mussy-2'),
+          'pulse-draw-1': document.getElementById('pulse-draw-1'),
+          'pulse-draw-2': document.getElementById('pulse-draw-2'),
+          'pulse-pas1-locker': document.getElementById('pulse-pas1-locker'),
+          'pulse-pas2-locker': document.getElementById('pulse-pas2-locker')
+        },
+
+        // Modals
+        modalViolation: document.getElementById('modal-violation'),
+        violTag: document.getElementById('viol-tag'),
+        violTitle: document.getElementById('viol-title'),
+        violBody: document.getElementById('viol-body'),
+        violRule: document.getElementById('viol-rule'),
+        btnViolClose: document.getElementById('btn-viol-close'),
+
+        modalVictory: document.getElementById('modal-victory'),
+        vicTitle: document.getElementById('vic-title'),
+        vicBody: document.getElementById('vic-body'),
+        vicScore: document.getElementById('vic-score'),
+        vicMistakes: document.getElementById('vic-mistakes'),
+        vicStreak: document.getElementById('vic-streak'),
+        btnVicAgain: document.getElementById('btn-vic-again'),
+        btnVicSolo: document.getElementById('btn-vic-solo'),
+
+        modalSettings: document.getElementById('modal-settings'),
+        setTransfer: document.getElementById('set-transfer'),
+        setStrand: document.getElementById('set-strand'),
+        setSound: document.getElementById('set-sound'),
+        btnClearStats: document.getElementById('btn-clear-stats'),
+        btnSettingsClose: document.getElementById('btn-settings-close')
+      };
+
+      /* =====================================================================
+         5. FEEDBACK & SAFETY VIOLATION HANDLER
+      ===================================================================== */
+      let toastTimer = null;
+
+      function showToast(msg, type = 'good') {
+        el.toast.textContent = msg;
+        el.toast.className = type === 'info' ? 'show info' : 'show';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 2600);
+      }
+
+      function triggerViolation(severity, title, body, rule, penalty) {
+        AudioFX.playError();
+        state.mistakes += 1;
+        state.score = Math.max(0, state.score - penalty);
+
+        if (state.mode === 'solo' && store.soloStreak > 0) {
+          store.soloStreak = 0;
+          saveStore();
+        }
+
+        el.stageWrap.classList.remove('shake');
+        void el.stageWrap.offsetWidth;
+        el.stageWrap.classList.add('shake');
+
+        el.violTag.textContent = severity === 'CRITICAL' ? 'CRITICAL SAFETY HAZARD' : 'PROTOCOL VIOLATION';
+        el.violTitle.textContent = title;
+        el.violBody.textContent = body;
+        el.violRule.textContent = 'Crag Rule: ' + rule;
+        el.modalViolation.classList.add('open');
+
+        render();
+      }
+
+      /* =====================================================================
+         6. GAME ACTIONS & SAFETY INVARIANT CHECKS
+      ===================================================================== */
+      function requireInitialTake(actionName) {
+        if (!state.initialTakeDone) {
+          triggerViolation(
+            'PROTOCOL',
+            'Call "Take!" First!',
+            `You tried to ${actionName} while still holding onto the wall with slack in the system. Always communicate with your belayer and weight the top rope before taking your hands off the rock.`,
+            'Step 1 at the anchor is always calling "Take!" and feeling your belayer hold your weight.',
+            10
+          );
+          return false;
+        }
+        return true;
+      }
+
+      function handleTake() {
+        if (state.completed) return;
+
+        // First Take at the top of the climb
+        if (!state.initialTakeDone) {
+          state.initialTakeDone = true;
+          state.ropeState = 'TIGHT';
+          state.selectedTool = null;
+          AudioFX.playCallout();
+          showToast('Belayer: "Got you!" Now clip & lock PAS 1 and PAS 2 to both bolts.');
+          render();
+          return;
+        }
+
+        // Second Take after cleaning draws and clipping both mussys
+        if (state.ropeState === 'SLACK') {
+          if (getDrawsRemaining() > 0 || !areBothMussysClean()) {
+            triggerViolation(
+              'PROTOCOL',
+              'Anchor Transfer Incomplete',
+              'You called "Take!" while the quickdraws are still on the bolts or both mussy hooks are not cleanly clipped with a single strand.',
+              'Finish clipping a single strand into both mussy hooks and stripping both draws before calling "Take!" for your weight test.',
+              10
+            );
+            return;
+          }
+          state.ropeState = 'TIGHT';
+          state.selectedTool = null;
+          AudioFX.playCallout();
+          showToast('Belayer pulls tight through both mussy hooks! Now tap "Weight Test".');
+          render();
+          return;
+        }
+
+        showToast('Belayer already has tension on the rope!', 'info');
+      }
+
+      function handleSlack() {
+        if (state.completed) return;
+        if (!requireInitialTake('ask for slack')) return;
+
+        if (!hasTwoFixedPoints()) {
+          triggerViolation(
+            'CRITICAL',
+            'Need 2 Locked Fixed Points First!',
+            `You asked for slack with only ${getFixedLockedCount()}/2 independent locked fixed points of contact. If you slip or drop a tether while the belay rope is slack, you could take a dangerous fall.`,
+            'Clip PAS 1 to one bolt, PAS 2 to the OTHER bolt, and lock BOTH screwgates (2/2) before asking for slack.',
+            20
+          );
+          return;
+        }
+
+        if (getDrawsRemaining() === 0 && areBothMussysClean()) {
+          showToast('Anchor is already transferred! Call "Take!" to prepare your weight test.', 'info');
+          return;
+        }
+
+        if (state.ropeState === 'SLACK') {
+          showToast('Belayer has already given you slack.', 'info');
+          return;
+        }
+
+        state.ropeState = 'SLACK';
+        state.selectedTool = null;
+        AudioFX.playCallout();
+        showToast('Belayer: "Slack!" Clip a single strand into both mussy hooks.');
+        render();
+      }
+
+      function handleWeightTest() {
+        if (state.completed) return;
+        if (!requireInitialTake('weight-test the anchor')) return;
+
+        if (!areBothMussysClean() || getDrawsRemaining() > 0) {
+          triggerViolation(
+            'PROTOCOL',
+            'Not Ready to Weight Test',
+            'The rope must be cleanly clipped into both mussy hooks and both temporary quickdraws must be stripped before testing the lower-off.',
+            'Complete the rope transfer to both mussy hooks and strip both quickdraws first.',
+            15
+          );
+          return;
+        }
+
+        if (state.ropeState === 'SLACK') {
+          triggerViolation(
+            'PROTOCOL',
+            'Rope Is Still Slack!',
+            'You tried to lean back for a weight test while the rope is still slack. Your belayer must take in the slack first.',
+            'Always call "Take!" and feel the rope come tight before performing your weight test.',
+            15
+          );
+          return;
+        }
+
+        if (state.weightTested) {
+          showToast('Weight test already verified! Unclip PAS 1 & PAS 2.', 'info');
+          return;
+        }
+
+        state.weightTested = true;
+        state.ropeState = 'TESTED';
+        state.selectedTool = null;
+        AudioFX.playWeight();
+        showToast('Weight Test Passed! Mussy gates closed & holding. Unclip PAS 1 & PAS 2.');
+        render();
+      }
+
+      function handleLower() {
+        if (state.completed) return;
+        if (!requireInitialTake('call Lower')) return;
+
+        if (!areBothMussysClean() || getDrawsRemaining() > 0) {
+          triggerViolation(
+            'CRITICAL',
+            'Anchor Not Cleaned!',
+            'You called "Lower!" before transferring a clean single strand to both mussy hooks and stripping both quickdraws.',
+            'Transfer the rope to both mussy hooks, strip both draws, call "Take!", weight-test, and unclip tethers before lowering.',
+            20
+          );
+          return;
+        }
+
+        if (!state.weightTested) {
+          triggerViolation(
+            'CRITICAL',
+            'Skipped Weight Test!',
+            'You called "Lower!" without sitting back to verify that both mussy hooks and your belayer are holding your weight.',
+            'Always call "Take!" and perform a Weight Test while still tethered before lowering.',
+            20
+          );
+          return;
+        }
+
+        if (getPasClippedCount() > 0) {
+          triggerViolation(
+            'CRITICAL',
+            'Still Clipped to the Anchor!',
+            'You called "Lower!" while at least one personal tether (PAS) is still clipped to the bolts. You will hang up awkwardly or shock-load the tether as the belayer lowers you.',
+            'After your weight test passes, unclip BOTH PAS 1 and PAS 2 before calling "Lower!".',
+            20
+          );
+          return;
+        }
+
+        // Clean Victory!
+        state.completed = true;
+        state.ropeState = 'LOWERING';
+        state.selectedTool = null;
+        AudioFX.playVictory();
+
+        store.totalCleans += 1;
+        if (state.mode === 'solo') {
+          if (state.mistakes === 0) {
+            store.soloStreak += 1;
+          } else {
+            store.soloStreak = 0;
+          }
+          if (state.score > store.bestScore) {
+            store.bestScore = state.score;
+          }
+        }
+        saveStore();
+        render();
+
+        setTimeout(() => {
+          el.vicTitle.textContent = state.mistakes === 0 ? 'Flawless Clean!' : 'Safe Lower Complete';
+          el.vicScore.textContent = state.score;
+          el.vicMistakes.textContent = state.mistakes;
+          el.vicStreak.textContent = store.soloStreak;
+          el.btnVicSolo.style.display = state.mode === 'guided' ? 'block' : 'none';
+          el.modalVictory.classList.add('open');
+        }, 720);
+      }
+
+      function handleOffBelay() {
+        if (state.completed) return;
+        triggerViolation(
+          'CRITICAL',
+          'NEVER Call "Off Belay!" When Lowering!',
+          'Calling "Off Belay!" tells your belayer to take you off the belay device. On a lower-off clean, you MUST stay on belay continuously from the moment you leave the ground until you touch down again.',
+          'Reserve "Off Belay!" strictly for rappelling—never for lowering off mussy hooks or rap rings.',
+          25
+        );
+      }
+
+      function handleSelectTool(tool) {
+        if (state.completed) return;
+        AudioFX.ensure();
+
+        // PAS smart tap behavior: if already clipped, handle locking or unclipping directly
+        if (tool === 'pas1' || tool === 'pas2') {
+          const pas = state[tool];
+          if (pas.bolt !== null) {
+            handlePasLockerTap(tool);
+            return;
+          }
+          if (!requireInitialTake(`clip ${tool.toUpperCase()}`)) return;
+        } else {
+          // Rope strand tap
+          if (!requireInitialTake('handle the rope at the anchor')) return;
+        }
+
+        state.selectedTool = (state.selectedTool === tool) ? null : tool;
+        render();
+      }
+
+      function handleBoltTap(boltNum) {
+        if (state.completed) return;
+        AudioFX.ensure();
+
+        if (state.selectedTool !== 'pas1' && state.selectedTool !== 'pas2') {
+          // Helpful hint if they tapped a bolt without selecting a PAS
+          if (!state.initialTakeDone) {
+            requireInitialTake('clip the anchor');
+            return;
+          }
+          if (!state.pas1.bolt || !state.pas2.bolt) {
+            showToast('Select PAS 1 or PAS 2 in the dock first, then tap a bolt.', 'info');
+          }
+          return;
+        }
+
+        if (!requireInitialTake(`clip ${state.selectedTool.toUpperCase()}`)) return;
+
+        const toolKey = state.selectedTool;
+        const otherKey = toolKey === 'pas1' ? 'pas2' : 'pas1';
+        const pas = state[toolKey];
+        const otherPas = state[otherKey];
+
+        if (otherPas.bolt === boltNum) {
+          triggerViolation(
+            'PROTOCOL',
+            'No Redundancy — Same Bolt!',
+            `Your ${otherKey.toUpperCase()} is already clipped to Bolt ${boltNum}. Clipping both personal tethers to the same bolt eliminates anchor redundancy.`,
+            'Clip PAS 1 and PAS 2 to TWO DIFFERENT independent fixed bolts.',
+            15
+          );
+          return;
+        }
+
+        pas.bolt = boltNum;
+        pas.locked = false;
+        state.selectedTool = null;
+        AudioFX.playClip();
+        showToast(`${toolKey.toUpperCase()} clipped to Bolt ${boltNum}! Tap the flashing red locker to lock it.`);
+        render();
+      }
+
+      function handlePasLockerTap(toolKey) {
+        if (state.completed) return;
+        const pas = state[toolKey];
+        if (!pas.bolt) return;
+
+        // If unlocked -> lock it!
+        if (!pas.locked) {
+          pas.locked = true;
+          state.selectedTool = null;
+          AudioFX.playLock();
+          const count = getFixedLockedCount();
+          showToast(`${toolKey.toUpperCase()} locked! (Fixed points: ${count}/2)`);
+          render();
+          return;
+        }
+
+        // If locked -> attempting to unclip
+        if (!state.weightTested) {
+          triggerViolation(
+            'CRITICAL',
+            'Never Unclip Before Weight-Testing!',
+            `You tried to unclip ${toolKey.toUpperCase()} before weight-testing the newly clipped mussy hooks. If a gate failed to shut or your belayer wasn't ready, unclipping your tether leaves you unprotected.`,
+            'Keep BOTH locked tethers attached until draws are stripped, you call "Take!", and your Weight Test passes.',
+            25
+          );
+          return;
+        }
+
+        // Safe to unclip after weight test!
+        pas.bolt = null;
+        pas.locked = false;
+        state.selectedTool = null;
+        AudioFX.playClip();
+        if (getPasClippedCount() === 0) {
+          showToast('Both tethers stowed! Call "Lower!" to descend.');
+        } else {
+          showToast(`${toolKey.toUpperCase()} stowed! Unclip your remaining tether.`);
+        }
+        render();
+      }
+
+      function handleMussyTap(mussyNum) {
+        if (state.completed) return;
+        AudioFX.ensure();
+        if (!requireInitialTake('clip a mussy hook')) return;
+
+        // If no rope strand selected: allow unclipping an already clipped mussy ONLY if draws are still on the bolts
+        if (state.selectedTool !== 'climber' && state.selectedTool !== 'belayer' && state.selectedTool !== 'both') {
+          if (state.mussys[mussyNum] && getDrawsRemaining() === 2 && state.ropeState === 'SLACK') {
+            state.mussys[mussyNum] = null;
+            AudioFX.playClip();
+            showToast(`Unclipped Mussy Hook ${mussyNum}.`, 'info');
+            render();
+            return;
+          }
+          showToast('Select Climber Strand or Belayer Strand below, then tap a Mussy Hook.', 'info');
+          return;
+        }
+
+        if (!hasTwoFixedPoints()) {
+          triggerViolation(
+            'PROTOCOL',
+            'Secure 2 Locked Fixed Points First!',
+            'You tried clipping the rope into a mussy hook before securing two independent, locked personal tethers on the bolts.',
+            'Always clip and lock PAS 1 & PAS 2 to both bolts (2/2) before transferring the rope.',
+            15
+          );
+          return;
+        }
+
+        if (state.ropeState !== 'SLACK') {
+          triggerViolation(
+            'PROTOCOL',
+            'Rope Is Too Tight to Clip!',
+            'The top rope is currently weighted tight through the quickdraws. Call "Slack!" first so you have enough slack to cleanly clip into the mussy hook.',
+            'Call "Slack!" after locking both tethers, then clip the mussy hooks.',
+            10
+          );
+          return;
+        }
+
+        const strand = state.selectedTool;
+
+        // Trap: Double-stranding both ropes into one mussy hook
+        if (strand === 'both') {
+          triggerViolation(
+            'CRITICAL',
+            'Double-Strand Trap!',
+            'You tried clipping BOTH the climber\'s strand and belayer\'s strand together into the mussy hook! Clipping both strands pinches the rope against itself, causes severe friction/jamming, and prevents lowering.',
+            'Always clip ONE single strand cleanly through both mussy hooks.',
+            20
+          );
+          state.selectedTool = null;
+          render();
+          return;
+        }
+
+        // Instructor strand preference check
+        if (!isStrandAllowedBySettings(strand)) {
+          const reqName = store.settings.strandPref === 'climber' ? "Climber's Strand" : "Belayer's Strand";
+          triggerViolation(
+            'PROTOCOL',
+            'Instructor Strand Rule',
+            `Your instructor settings require clipping the ${reqName} into the mussy hooks.`,
+            `Use the ${reqName} (or change this rule in ⚙ Settings).`,
+            10
+          );
+          return;
+        }
+
+        // Crossed strands check
+        const otherNum = mussyNum === 1 ? 2 : 1;
+        const otherStrand = state.mussys[otherNum];
+        if (otherStrand && otherStrand !== strand) {
+          triggerViolation(
+            'CRITICAL',
+            'Crossed Strands in Anchor!',
+            `Mussy Hook ${otherNum} already holds the ${otherStrand === 'climber' ? "Climber's" : "Belayer's"} strand, and you tried clipping the ${strand === 'climber' ? "Climber's" : "Belayer's"} strand into Mussy Hook ${mussyNum}! That locks the rope at the anchor.`,
+            'Both mussy hooks MUST hold the exact SAME single strand.',
+            20
+          );
+          return;
+        }
+
+        if (state.mussys[mussyNum] === strand) {
+          showToast(`Mussy Hook ${mussyNum} already has that strand clipped.`, 'info');
+          return;
+        }
+
+        state.mussys[mussyNum] = strand;
+        AudioFX.playClip();
+
+        if (areBothMussysClean()) {
+          state.selectedTool = null;
+          showToast('Both mussy hooks clipped cleanly & gates snapped shut! Now strip both draws.');
+        } else {
+          showToast(`Mussy Hook ${mussyNum} clipped! Gate snapped shut. Now clip Mussy Hook ${otherNum}.`);
+        }
+        render();
+      }
+
+      function handleDrawTap(drawNum) {
+        if (state.completed) return;
+        AudioFX.ensure();
+        if (!state.draws[drawNum]) return;
+
+        // CRITICAL TRAP: Clipping PAS to a temporary quickdraw!
+        if (state.selectedTool === 'pas1' || state.selectedTool === 'pas2') {
+          triggerViolation(
+            'CRITICAL',
+            'NEVER Clip a PAS to Temporary Gear!',
+            `You tried clipping ${state.selectedTool.toUpperCase()} to Quickdraw ${drawNum}! Quickdraws are temporary gear that you are about to remove. If your tether is clipped to the draw, stripping it disconnects you from the wall.`,
+            'Always clip personal tethers directly to fixed bolt hangers or upper welded chain links—never to temporary quickdraws.',
+            25
+          );
+          state.selectedTool = null;
+          render();
+          return;
+        }
+
+        if (!requireInitialTake(`strip Quickdraw ${drawNum}`)) return;
+
+        if (!hasTwoFixedPoints()) {
+          triggerViolation(
+            'CRITICAL',
+            'Unsafe Draw Removal — Need 2 Fixed Points!',
+            `You tried removing Quickdraw ${drawNum} without having TWO independent, locked personal tethers on the bolts (${getFixedLockedCount()}/2).`,
+            'Always secure and lock PAS 1 & PAS 2 on both bolts before stripping any top-rope gear.',
+            25
+          );
+          return;
+        }
+
+        if (state.ropeState !== 'SLACK') {
+          triggerViolation(
+            'PROTOCOL',
+            'Quickdraw Is Under Load!',
+            `You tried to strip Quickdraw ${drawNum} while the belay rope is still tight under load. You cannot safely open a weighted carabiner gate.`,
+            'Call "Slack!" first so the rope is unweighted before transferring and stripping draws.',
+            15
+          );
+          return;
+        }
+
+        // Transfer Order Rule
+        if (store.settings.transferOrder === 'both_first') {
+          if (!areBothMussysClean()) {
+            triggerViolation(
+              'PROTOCOL',
+              'Transfer Rope to BOTH Mussy Hooks First!',
+              `You tried stripping Quickdraw ${drawNum} before the rope was cleanly secured in BOTH mussy hooks.`,
+              'Clip a single strand cleanly through BOTH mussy hooks before removing the top-rope quickdraws.',
+              15
+            );
+            return;
+          }
+        } else {
+          // side_by_side allowed: require this side's mussy hook to be cleanly clipped first
+          if (!state.mussys[drawNum] || !isStrandAllowedBySettings(state.mussys[drawNum])) {
+            triggerViolation(
+              'PROTOCOL',
+              `Clip Mussy Hook ${drawNum} First!`,
+              `Before stripping Quickdraw ${drawNum}, you must first clip the rope cleanly into Mussy Hook ${drawNum} so that side stays redundant.`,
+              'Clip the mussy hook on that bolt before removing its temporary quickdraw.',
+              15
+            );
+            return;
+          }
+        }
+
+        state.draws[drawNum] = false;
+        state.selectedTool = null;
+        AudioFX.playStrip();
+
+        if (getDrawsRemaining() === 0 && areBothMussysClean()) {
+          showToast('Both draws racked on your harness! Call "Take!" to tension the mussy hooks.');
+        } else if (getDrawsRemaining() === 1) {
+          showToast(`Quickdraw ${drawNum} racked! Strip the remaining draw.`);
+        } else {
+          showToast(`Quickdraw ${drawNum} racked!`);
+        }
+        render();
+      }
+
+      /* =====================================================================
+         7. DYNAMIC SVG ROPE & HARDWARE RENDERER
+      ===================================================================== */
+      function getHarnessOffsetY() {
+        if (state.ropeState === 'LOWERING') return 140;
+        if (state.ropeState === 'TESTED') return 10;
+        if (state.ropeState === 'TIGHT') return 4;
+        return 0;
+      }
+
+      function renderRopes() {
+        const yOff = getHarnessOffsetY();
+        const tieX = 190;
+        const tieY = 385 + yOff;
+        const belayerOutX = 345;
+        const belayerOutY = 478;
+
+        const isSlack = state.ropeState === 'SLACK';
+        const sag = isSlack ? 52 : 8;
+
+        // Compute anchor anchor-points where rope actually runs (left -> right)
+        // Left side point: Mussy 1 (115, 214) if clipped and draw1 gone, or Draw 1 (60, 184)
+        const leftDrawPt = { x: 60, y: 184 };
+        const rightDrawPt = { x: 320, y: 184 };
+        const leftMussyPt = { x: 115, y: 215 };
+        const rightMussyPt = { x: 265, y: 215 };
+
+        // Climber Strand path (from Tie-In up to Left Side -> across top -> Right Side apex)
+        let climberPoints = [{ x: tieX, y: tieY }];
+        if (state.mussys[1] === 'climber') {
+          climberPoints.push(leftMussyPt);
+        }
+        if (state.draws[1]) {
+          climberPoints.push(leftDrawPt);
+        } else if (state.mussys[1] && state.mussys[1] !== 'climber') {
+          climberPoints.push(leftMussyPt);
+        }
+        if (state.mussys[2] === 'climber') {
+          climberPoints.push(rightMussyPt);
+        }
+        if (state.draws[2]) {
+          climberPoints.push(rightDrawPt);
+        } else if (state.mussys[2] && state.mussys[2] !== 'climber') {
+          climberPoints.push(rightMussyPt);
+        }
+
+        // Build smooth climber curve up to the anchor
+        const cLeft = state.draws[1] ? leftDrawPt : leftMussyPt;
+        const cRight = state.draws[2] ? rightDrawPt : rightMussyPt;
+
+        let climberD = '';
+        if (state.draws[1] && state.mussys[1] === 'climber') {
+          // Loops from harness -> Mussy 1 -> Draw 1 -> across -> Right
+          climberD = `M ${tieX} ${tieY} Q ${tieX - 52} ${tieY - 65 + sag * 0.5} ${leftMussyPt.x} ${leftMussyPt.y} ` +
+                     `Q 86 ${210 + sag * 0.25} ${leftDrawPt.x} ${leftDrawPt.y}`;
+        } else {
+          const ctrlX = (tieX + cLeft.x) * 0.5 - (isSlack ? 32 : 10);
+          const ctrlY = (tieY + cLeft.y) * 0.5 + sag;
+          climberD = `M ${tieX} ${tieY} Q ${ctrlX} ${ctrlY} ${cLeft.x} ${cLeft.y}`;
+        }
+
+        // Span across top between left & right anchor points
+        const midTopX = (cLeft.x + cRight.x) * 0.5;
+        const midTopY = Math.max(cLeft.y, cRight.y) + (isSlack ? 34 : 10);
+
+        if (state.draws[1] && state.draws[2] && state.mussys[1] === 'climber' && state.mussys[2] === 'climber') {
+          climberD += ` Q 190 ${185 + (isSlack ? 26 : 6)} ${rightMussyPt.x} ${rightMussyPt.y} Q 296 ${205 + sag * 0.2} ${rightDrawPt.x} ${rightDrawPt.y}`;
+        } else if (state.draws[2] && state.mussys[2] === 'climber') {
+          climberD += ` Q ${midTopX} ${midTopY} ${rightMussyPt.x} ${rightMussyPt.y} Q 296 ${205} ${rightDrawPt.x} ${rightDrawPt.y}`;
+        } else {
+          climberD += ` Q ${midTopX} ${midTopY} ${cRight.x} ${cRight.y}`;
+        }
+
+        // Belayer Strand path (from Right Anchor Point down to belayer off bottom-right)
+        let belayerD = '';
+        if (state.draws[2] && state.mussys[2] === 'belayer') {
+          belayerD = `M ${rightDrawPt.x} ${rightDrawPt.y} Q 294 ${215} ${rightMussyPt.x} ${rightMussyPt.y} ` +
+                     `Q ${belayerOutX + (isSlack ? 22 : -18)} ${345 + sag} ${belayerOutX} ${belayerOutY}`;
+          if (state.mussys[1] === 'belayer') {
+            belayerD = `M ${leftDrawPt.x} ${leftDrawPt.y} Q 88 212 ${leftMussyPt.x} ${leftMussyPt.y} ` +
+                       `Q 190 ${228 + (isSlack ? 24 : 5)} ${rightMussyPt.x} ${rightMussyPt.y} ` +
+                       `Q ${belayerOutX + (isSlack ? 18 : -16)} ${345 + sag} ${belayerOutX} ${belayerOutY}`;
+          }
+        } else if (state.draws[1] && state.mussys[1] === 'belayer') {
+          belayerD = `M ${leftDrawPt.x} ${leftDrawPt.y} Q 88 212 ${leftMussyPt.x} ${leftMussyPt.y} ` +
+                     `Q 190 ${228 + (isSlack ? 24 : 5)} ${cRight.x} ${cRight.y} ` +
+                     `Q ${belayerOutX + (isSlack ? 22 : -10)} ${345 + sag} ${belayerOutX} ${belayerOutY}`;
+        } else {
+          const bCtrlX = (cRight.x + belayerOutX) * 0.5 + (isSlack ? 28 : 4);
+          const bCtrlY = (cRight.y + belayerOutY) * 0.5 + sag * 0.7;
+          belayerD = `M ${cRight.x} ${cRight.y} Q ${bCtrlX} ${bCtrlY} ${belayerOutX} ${belayerOutY}`;
+        }
+
+        el.ropeClimberBg.setAttribute('d', climberD);
+        el.ropeClimber.setAttribute('d', climberD);
+        el.ropeClimberWeave.setAttribute('d', climberD);
+
+        el.ropeBelayerBg.setAttribute('d', belayerD);
+        el.ropeBelayer.setAttribute('d', belayerD);
+        el.ropeBelayerWeave.setAttribute('d', belayerD);
+      }
+
+      function renderPasVisual(key) {
+        const pas = state[key];
+        const yOff = getHarnessOffsetY();
+        const isPas1 = key === 'pas1';
+        const lineBg = isPas1 ? el.pas1LineBg : el.pas2LineBg;
+        const line = isPas1 ? el.pas1Line : el.pas2Line;
+        const locker = isPas1 ? el.pas1Locker : el.pas2Locker;
+        const sleeve = isPas1 ? el.pas1Sleeve : el.pas2Sleeve;
+        const tagBg = isPas1 ? el.pas1TagBg : el.pas2TagBg;
+        const tagTxt = isPas1 ? el.pas1TagTxt : el.pas2TagTxt;
+        const stowed = isPas1 ? el.stowedPas1 : el.stowedPas2;
+        const dockBtn = isPas1 ? el.btnPas1 : el.btnPas2;
+        const dockSub = isPas1 ? el.subPas1 : el.subPas2;
+
+        dockBtn.classList.remove('status-unlocked', 'status-locked');
+
+        if (!pas.bolt) {
+          lineBg.style.display = 'none';
+          line.style.display = 'none';
+          locker.style.display = 'none';
+          stowed.style.display = 'block';
+          dockSub.textContent = 'Stowed';
+          return;
+        }
+
+        stowed.style.display = 'none';
+        lineBg.style.display = 'block';
+        line.style.display = 'block';
+        locker.style.display = 'block';
+
+        const boltX = pas.bolt === 1 ? 115 : 265;
+        const boltY = 77;
+        const lockerX = boltX + (pas.bolt === 1 ? 14 : -14);
+        const lockerY = 92;
+
+        const harnessX = isPas1 ? 186 : 194;
+        const harnessY = 408 + yOff;
+        const midX = (harnessX + lockerX) * 0.5 + (pas.bolt === 1 ? -18 : 18);
+        const midY = (harnessY + lockerY) * 0.5 + 18;
+
+        const pathD = `M ${harnessX} ${harnessY} Q ${midX} ${midY} ${lockerX} ${lockerY + 12}`;
+        lineBg.setAttribute('d', pathD);
+        line.setAttribute('d', pathD);
+        locker.setAttribute('transform', `translate(${lockerX}, ${lockerY})`);
+
+        if (pas.locked) {
+          sleeve.classList.remove('locker-unlocked');
+          sleeve.setAttribute('fill', '#10b981');
+          sleeve.setAttribute('stroke', '#a7f3d0');
+          tagBg.setAttribute('fill', '#065f46');
+          tagBg.setAttribute('stroke', '#34d399');
+          tagTxt.textContent = `${isPas1 ? 'PAS 1' : 'PAS 2'} LOCKED`;
+          dockBtn.classList.add('status-locked');
+          dockSub.textContent = `B${pas.bolt} Locked`;
+        } else {
+          sleeve.classList.add('locker-unlocked');
+          tagBg.setAttribute('fill', '#991b1b');
+          tagBg.setAttribute('stroke', '#f87171');
+          tagTxt.textContent = `${isPas1 ? 'PAS 1' : 'PAS 2'} UNLOCKED`;
+          dockBtn.classList.add('status-unlocked');
+          dockSub.textContent = `B${pas.bolt} Lock!`;
+        }
+      }
+
+      function render() {
+        // Harness position
+        const yOff = getHarnessOffsetY();
+        el.layerHarness.setAttribute('transform', `translate(0, ${yOff})`);
+
+        // Draws visibility & racked icons
+        el.draw1.style.display = state.draws[1] ? 'block' : 'none';
+        el.draw2.style.display = state.draws[2] ? 'block' : 'none';
+        el.rackedDraw1.style.display = state.draws[1] ? 'none' : 'block';
+        el.rackedDraw2.style.display = state.draws[2] ? 'none' : 'block';
+
+        // Mussy Hook badges & gate visual
+        [1, 2].forEach(num => {
+          const m = state.mussys[num];
+          const badge = num === 1 ? el.mussyBadge1 : el.mussyBadge2;
+          const lbl = num === 1 ? el.mussyLbl1 : el.mussyLbl2;
+          const gate = num === 1 ? el.mussyGate1 : el.mussyGate2;
+          if (m) {
+            badge.style.display = 'block';
+            lbl.textContent = `MUSSY ${num} (${m === 'climber' ? 'CLIMB' : 'BELAY'})`;
+            lbl.setAttribute('fill', '#6ee7b7');
+            gate.setAttribute('stroke', '#34d399');
+          } else {
+            badge.style.display = 'none';
+            lbl.textContent = `MUSSY ${num}`;
+            lbl.setAttribute('fill', '#94a3b8');
+            gate.setAttribute('stroke', '#e2e8f0');
+          }
+        });
+
+        // PAS Tethers & Ropes
+        renderPasVisual('pas1');
+        renderPasVisual('pas2');
+        renderRopes();
+
+        // Weight test overlay banner
+        el.weightTestFx.style.display = (state.weightTested && !state.completed) ? 'block' : 'none';
+
+        // HUD State Badge
+        el.hudState.className = 'pill pill-state';
+        if (state.ropeState === 'ON_WALL') {
+          el.hudState.textContent = 'AT TOP (ON WALL)';
+          el.hudState.classList.add('warn');
+        } else if (state.ropeState === 'TIGHT') {
+          el.hudState.textContent = 'ON BELAY (TIGHT)';
+        } else if (state.ropeState === 'SLACK') {
+          el.hudState.textContent = 'ON BELAY (SLACK)';
+          el.hudState.classList.add('warn');
+        } else if (state.ropeState === 'TESTED') {
+          el.hudState.textContent = 'WEIGHT TESTED ✓';
+          el.hudState.classList.add('good');
+        } else if (state.ropeState === 'LOWERING') {
+          el.hudState.textContent = 'LOWERING ✓';
+          el.hudState.classList.add('good');
+        }
+
+        // HUD Fixed Points Badge
+        const fixedCount = getFixedLockedCount();
+        el.hudFixed.textContent = `FIXED POINTS: ${fixedCount}/2`;
+        el.hudFixed.className = 'pill pill-fixed';
+        if (fixedCount === 1) el.hudFixed.classList.add('partial');
+        if (fixedCount === 2) el.hudFixed.classList.add('secured');
+
+        // Mode Switcher & Coach Bar
+        el.btnModeGuided.classList.toggle('active', state.mode === 'guided');
+        el.btnModeSolo.classList.toggle('active', state.mode === 'solo');
+
+        const guide = getGuidedStepInfo();
+
+        if (state.mode === 'guided') {
+          el.hudScore.textContent = `STEP ${guide.step}/9`;
+          el.coachBadge.textContent = guide.badge;
+          el.coachBadge.classList.remove('solo');
+          el.coachText.innerHTML = guide.text;
+        } else {
+          el.hudScore.textContent = `SCORE ${state.score} · 🔥${store.soloStreak}`;
+          el.coachBadge.textContent = 'SOLO TEST';
+          el.coachBadge.classList.add('solo');
+          el.coachText.innerHTML = state.completed
+            ? 'Safe lower complete! Tap ↺ to practice again.'
+            : 'Unassisted Crag Test: Clean the mussy hook anchor safely with zero hints.';
+        }
+
+        // Selected Tool Highlights
+        const toolButtons = {
+          pas1: el.btnPas1,
+          pas2: el.btnPas2,
+          climber: el.btnClimber,
+          belayer: el.btnBelayer,
+          both: el.btnBoth
+        };
+        Object.entries(toolButtons).forEach(([k, btn]) => {
+          btn.classList.toggle('selected', state.selectedTool === k);
+        });
+
+        // Clear all pulses first
+        Object.values(el.pulses).forEach(p => { p.style.display = 'none'; });
+        document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('guided-pulse'));
+
+        // Apply Guided Pulses OR Selection Pulses
+        if (state.mode === 'guided' && !state.completed) {
+          if (guide.pulseBtn) {
+            const b = document.getElementById(guide.pulseBtn);
+            if (b) b.classList.add('guided-pulse');
+          }
+          guide.pulseTargets.forEach(pid => {
+            if (el.pulses[pid]) el.pulses[pid].style.display = 'block';
+          });
+        } else if (state.mode === 'solo' && !state.completed) {
+          // Subtle target ring only when a tool is actively selected so touch zones feel responsive
+          if (state.selectedTool === 'pas1' || state.selectedTool === 'pas2') {
+            el.pulses['pulse-bolt-1'].style.display = 'block';
+            el.pulses['pulse-bolt-2'].style.display = 'block';
+          } else if (state.selectedTool === 'climber' || state.selectedTool === 'belayer' || state.selectedTool === 'both') {
+            el.pulses['pulse-mussy-1'].style.display = 'block';
+            el.pulses['pulse-mussy-2'].style.display = 'block';
+          }
+        }
+      }
+
+      /* =====================================================================
+         8. EVENT LISTENERS
+      ===================================================================== */
+      function resetScenario(newMode) {
+        const targetMode = newMode || state.mode;
+        state = createInitialState(targetMode);
+        el.modalViolation.classList.remove('open');
+        el.modalVictory.classList.remove('open');
+        render();
+        showToast(targetMode === 'solo' ? 'Solo Crag Test started — zero hints!' : 'Guided Practice reset.', 'info');
+      }
+
+      // Header buttons
+      el.btnModeGuided.addEventListener('click', () => {
+        if (state.mode !== 'guided') resetScenario('guided');
+      });
+      el.btnModeSolo.addEventListener('click', () => {
+        if (state.mode !== 'solo') resetScenario('solo');
+      });
+      el.btnReset.addEventListener('click', () => resetScenario(state.mode));
+
+      el.btnSettings.addEventListener('click', () => {
+        el.setTransfer.value = store.settings.transferOrder;
+        el.setStrand.value = store.settings.strandPref;
+        el.setSound.checked = store.settings.soundEnabled;
+        el.modalSettings.classList.add('open');
+      });
+
+      el.btnSettingsClose.addEventListener('click', () => {
+        store.settings.transferOrder = el.setTransfer.value;
+        store.settings.strandPref = el.setStrand.value;
+        store.settings.soundEnabled = el.setSound.checked;
+        AudioFX.enabled = store.settings.soundEnabled;
+        saveStore();
+        el.modalSettings.classList.remove('open');
+        render();
+        showToast('Instructor settings saved!', 'info');
+      });
+
+      el.btnClearStats.addEventListener('click', () => {
+        store.soloStreak = 0;
+        store.bestScore = 100;
+        store.totalCleans = 0;
+        saveStore();
+        render();
+        showToast('Solo stats & streak cleared.', 'info');
+      });
+
+      // Modals
+      el.btnViolClose.addEventListener('click', () => {
+        el.modalViolation.classList.remove('open');
+      });
+      el.btnVicAgain.addEventListener('click', () => resetScenario(state.mode));
+      el.btnVicSolo.addEventListener('click', () => resetScenario('solo'));
+
+      // Row 1 Tool Buttons
+      el.btnPas1.addEventListener('click', () => handleSelectTool('pas1'));
+      el.btnPas2.addEventListener('click', () => handleSelectTool('pas2'));
+      el.btnClimber.addEventListener('click', () => handleSelectTool('climber'));
+      el.btnBelayer.addEventListener('click', () => handleSelectTool('belayer'));
+      el.btnBoth.addEventListener('click', () => handleSelectTool('both'));
+
+      // Row 2 Action Buttons
+      el.btnTake.addEventListener('click', handleTake);
+      el.btnSlack.addEventListener('click', handleSlack);
+      el.btnWeight.addEventListener('click', handleWeightTest);
+      el.btnLower.addEventListener('click', handleLower);
+      el.btnOffBelay.addEventListener('click', handleOffBelay);
+
+      // SVG Interactive Targets
+      document.getElementById('bolt-1').addEventListener('click', () => handleBoltTap(1));
+      document.getElementById('bolt-2').addEventListener('click', () => handleBoltTap(2));
+      document.getElementById('mussy-1').addEventListener('click', () => handleMussyTap(1));
+      document.getElementById('mussy-2').addEventListener('click', () => handleMussyTap(2));
+      document.getElementById('draw-1').addEventListener('click', () => handleDrawTap(1));
+      document.getElementById('draw-2').addEventListener('click', () => handleDrawTap(2));
+      document.getElementById('pas1-locker').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handlePasLockerTap('pas1');
+      });
+      document.getElementById('pas2-locker').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handlePasLockerTap('pas2');
+      });
+
+      // Prevent double-tap zoom / pinch interference on Android Chrome
+      document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
